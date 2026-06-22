@@ -1,0 +1,156 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-pa-0319",
+    "document": "Prior_Authorization_PA-2024-0319.pdf",
+    "documentType": "Prior Authorization",
+    "capturedAt": "2024-03-18T14:55:18.330Z",
+    "note": "Handwritten-amended PA. CPT code and units stay below the gate after repair; document escalated to Human Review. All totals derived at runtime."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 640,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "PDF parsed; 2 pages, 910 words, format=PDF/1.4 (with handwritten margin amendments); magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 2200,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 2120ms (RTX A5000, CUDA 12), Textract 1380ms concurrent; field-level merge resolved 5/7 fields to high agreement; 2 fields flagged for low OCR agreement — forwarded to Extract. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 860,
+      "tokensIn": 2850,
+      "tokensOut": 700,
+      "costUsd": 0.001588,
+      "status": "ok",
+      "notes": "Classified as 'Prior Authorization' with confidence 0.93. Schema: {\"docType\":\"Prior Authorization\",\"confidence\":0.93,\"alternates\":[{\"docType\":\"Referral\",\"confidence\":0.05}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 2500,
+      "tokensIn": 2350,
+      "tokensOut": 920,
+      "costUsd": 0.02085,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 7/7 fields returned with values. 2 low-confidence fields (cpt_code, units_requested) flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1750,
+      "tokensIn": 1250,
+      "tokensOut": 500,
+      "costUsd": 0.011250,
+      "status": "ok",
+      "notes": "Judge reviewed all 7 fields. 2 fields flagged: cpt_code (handwritten correction over print, conf 0.70) and units_requested (ambiguous margin amendment, conf 0.66). Pre-repair overall confidence scored at 0.85. Repair loop triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1400,
+      "tokensIn": 230,
+      "tokensOut": 110,
+      "costUsd": 0.002310,
+      "status": "ok",
+      "notes": "2/2 fields re-prompted with source image crop. cpt_code: best read '70553' over struck-through '70551' (conf 0.83, delta +0.13) — below threshold. units_requested: handwritten '1' or '7' ambiguous (conf 0.71, delta +0.05) — below threshold."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 620,
+      "tokensIn": 4200,
+      "tokensOut": 1380,
+      "costUsd": 0.002775,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.88. Routing rule: conf < 0.90 → escalate to Human Review. 2 fields (cpt_code 0.83, units_requested 0.71) remain below the gate. Document escalated with both flags attached."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "pa_number",
+        "value": "PA-2024-0319",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 412, "y": 88, "w": 210, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Sloane M. Pereira",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 88, "y": 142, "w": 380, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "ordering_provider",
+        "value": "Dr. H. Variyam",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 88, "y": 196, "w": 290, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "service_date",
+        "value": "2024-03-22",
+        "confidence": 0.94,
+        "sourceBbox": { "page": 1, "x": 412, "y": 196, "w": 160, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "clinical_justification",
+        "value": "MRI Brain w/ and w/o contrast for new-onset focal seizures; rule out structural lesion; EEG abnormal.",
+        "confidence": 0.92,
+        "sourceBbox": { "page": 1, "x": 88, "y": 358, "w": 680, "h": 66 },
+        "engine": "claude-3-5-sonnet-20241022 (Extract phase)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "cpt_code",
+        "value": "70553",
+        "confidence": 0.83,
+        "sourceBbox": { "page": 2, "x": 88, "y": 120, "w": 140, "h": 30 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "CPT printed as '70551' then struck through with a handwritten '70553' above. Best read '70553' (the amendment) at conf 0.83. Below auto-route threshold (0.90). Escalated. Confidence raised from 0.70 to 0.83.",
+        "humanReviewRequired": true
+      },
+      {
+        "field": "units_requested",
+        "value": "1",
+        "confidence": 0.71,
+        "sourceBbox": { "page": 2, "x": 412, "y": 120, "w": 80, "h": 30 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "Units written by hand in the margin — glyph ambiguous between '1' and '7'. Best read '1' at conf 0.71. Below auto-route threshold (0.90). Escalated. Confidence raised from 0.66 to 0.71.",
+        "humanReviewRequired": true
+      }
+    ],
+    "finalConfidence": 0.88,
+    "routingDecision": "escalate",
+    "routingQueue": "Human Review",
+    "humanFlaggedFields": ["cpt_code", "units_requested"]
+  }
+}

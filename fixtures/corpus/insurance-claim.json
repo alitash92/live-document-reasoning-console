@@ -1,0 +1,165 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-claim-5560",
+    "document": "Insurance_Claim_CLM-2024-5560.pdf",
+    "documentType": "Insurance Claim",
+    "capturedAt": "2024-03-17T10:02:33.880Z",
+    "note": "Degraded fax with two fields that stay below the gate after repair. Document escalated to Human Review. All totals derived at runtime."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 700,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Fax-quality PDF parsed; 2 pages, 1024 words, format=PDF/1.4 (scanned, 200dpi); magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 2400,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 2310ms (RTX A5000, CUDA 12), Textract 1520ms concurrent; field-level merge resolved 5/8 fields to high agreement; 3 fields flagged for low OCR agreement — forwarded to Extract. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 880,
+      "tokensIn": 2900,
+      "tokensOut": 710,
+      "costUsd": 0.001613,
+      "status": "ok",
+      "notes": "Classified as 'Insurance Claim' with confidence 0.92. Schema: {\"docType\":\"Insurance Claim\",\"confidence\":0.92,\"alternates\":[{\"docType\":\"Prior Authorization\",\"confidence\":0.05}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 2600,
+      "tokensIn": 2450,
+      "tokensOut": 980,
+      "costUsd": 0.02205,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 8/8 fields returned with values. 3 low-confidence fields (member_id, billed_total_usd, provider_npi) flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1800,
+      "tokensIn": 1300,
+      "tokensOut": 520,
+      "costUsd": 0.01170,
+      "status": "ok",
+      "notes": "Judge reviewed all 8 fields. 3 fields flagged: member_id (OCR break, conf 0.69), billed_total_usd (smudged digit, conf 0.74), provider_npi (faint print, conf 0.72). Pre-repair overall confidence scored at 0.84. Repair loop triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1600,
+      "tokensIn": 320,
+      "tokensOut": 150,
+      "costUsd": 0.003210,
+      "status": "ok",
+      "notes": "3/3 fields re-prompted with source image crop. billed_total_usd: repaired '4820.00' (conf 0.93, delta +0.19). member_id: best read 'HX-88241-3' (conf 0.81, delta +0.12) — below threshold. provider_npi: best read '1487' partial (conf 0.79, delta +0.07) — below threshold."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 640,
+      "tokensIn": 4300,
+      "tokensOut": 1410,
+      "costUsd": 0.002838,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.86. Routing rule: conf < 0.90 → escalate to Human Review. 2 fields (member_id 0.81, provider_npi 0.79) remain below the gate. Document escalated with both flags attached."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "claim_id",
+        "value": "CLM-2024-5560",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 420, "y": 84, "w": 200, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Riley Q. Stanton",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 1, "x": 88, "y": 140, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "service_date",
+        "value": "2024-03-09",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 420, "y": 140, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "diagnosis_code",
+        "value": "M54.5",
+        "confidence": 0.93,
+        "sourceBbox": { "page": 1, "x": 420, "y": 200, "w": 120, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "billed_total_usd",
+        "value": "4820.00",
+        "confidence": 0.93,
+        "sourceBbox": { "page": 1, "x": 420, "y": 264, "w": 160, "h": 22 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "OCR engines returned '4820.00' (PaddleOCR) and '4820.08' (Textract) — smudged trailing digit. Source crop re-prompt resolved to '4820.00'. Confidence raised from 0.74 to 0.93."
+      },
+      {
+        "field": "member_id",
+        "value": "HX-88241-3",
+        "confidence": 0.81,
+        "sourceBbox": { "page": 1, "x": 88, "y": 200, "w": 220, "h": 22 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "Member ID printed across a fold line — character break between 'HX' and digits. Best read 'HX-88241-3' (conf 0.81). Below auto-route threshold (0.90). Escalated. Confidence raised from 0.69 to 0.81.",
+        "humanReviewRequired": true
+      },
+      {
+        "field": "provider_npi",
+        "value": "1487•••218",
+        "confidence": 0.79,
+        "sourceBbox": { "page": 2, "x": 88, "y": 96, "w": 200, "h": 22 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "NPI block faint on second-generation fax — middle digits unreadable. Best partial read with low-confidence middle group. Below auto-route threshold (0.90). Escalated. Confidence raised from 0.72 to 0.79.",
+        "humanReviewRequired": true
+      },
+      {
+        "field": "place_of_service",
+        "value": "11 (Office)",
+        "confidence": 0.94,
+        "sourceBbox": { "page": 2, "x": 420, "y": 96, "w": 160, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      }
+    ],
+    "finalConfidence": 0.86,
+    "routingDecision": "escalate",
+    "routingQueue": "Human Review",
+    "humanFlaggedFields": ["member_id", "provider_npi"]
+  }
+}

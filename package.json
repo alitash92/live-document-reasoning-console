@@ -1,0 +1,38 @@
+{
+  "name": "live-document-reasoning-console",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReasonTrace — live document reasoning console. A 7-phase AI pipeline (Ingest → OCR → Classify → Extract → Judge → Repair → Route) that streams its reasoning trace phase-by-phase over SSE, with glass-box extraction, a self-critique/repair loop, and a confidence-gated routing decision. Mock-first demo: runs fully offline, no API keys, no GPU.",
+  "author": "Ali T.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev:api": "tsx apps/api/src/server.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "serve": "npm run build && tsx apps/api/src/server.ts",
+    "start": "tsx apps/api/src/server.ts",
+    "test": "node --import tsx --test test/router.spec.ts test/merge.spec.ts test/pipeline.e2e.spec.ts test/corpus.spec.ts"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.10.5",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vite": "5.4.11"
+  }
+}

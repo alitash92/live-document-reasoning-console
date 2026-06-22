@@ -1,0 +1,144 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-referral-0482",
+    "document": "Referral_REF-2024-0482.pdf",
+    "documentType": "Referral",
+    "capturedAt": "2024-03-16T09:11:42.120Z",
+    "note": "Clean single-page referral. Full OCR agreement, no judge flags, repair skipped, auto-routed. All totals derived at runtime — nothing hardcoded in the UI."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 480,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "PDF parsed; 1 page, 412 words, format=PDF/1.7; magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 1600,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 1520ms (RTX A5000, CUDA 12), Textract 980ms concurrent; field-level merge resolved 6/6 fields to high agreement; 0 fields flagged. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 720,
+      "tokensIn": 2600,
+      "tokensOut": 640,
+      "costUsd": 0.00145,
+      "status": "ok",
+      "notes": "Classified as 'Referral' with confidence 0.97. Schema: {\"docType\":\"Referral\",\"confidence\":0.97,\"alternates\":[{\"docType\":\"Prior Authorization\",\"confidence\":0.02}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1900,
+      "tokensIn": 2050,
+      "tokensOut": 720,
+      "costUsd": 0.0169,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 6/6 fields returned with values. 0 low-confidence fields flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1400,
+      "tokensIn": 1050,
+      "tokensOut": 410,
+      "costUsd": 0.00930,
+      "status": "ok",
+      "notes": "Judge reviewed all 6 fields. 0 fields flagged. Pre-repair overall confidence scored at 0.97. Repair loop not triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "skipped",
+      "notes": "No flagged fields — Repair skipped."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 520,
+      "tokensIn": 3600,
+      "tokensOut": 1180,
+      "costUsd": 0.002375,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.97. Routing rule: conf >= 0.90 → auto-route to Referrals queue. 0 fields escalated. Document auto-routed clean."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "referral_id",
+        "value": "REF-2024-0482",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 420, "y": 80, "w": 200, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Morgan R. Hale",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 88, "y": 138, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "referring_provider",
+        "value": "Dr. P. Nakamura",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 88, "y": 192, "w": 300, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "specialty_requested",
+        "value": "Cardiology",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 420, "y": 192, "w": 180, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "reason_for_referral",
+        "value": "Recurrent palpitations with documented intermittent atrial ectopy; evaluate for paroxysmal AF; baseline ECG and Holter requested.",
+        "confidence": 0.94,
+        "sourceBbox": { "page": 1, "x": 88, "y": 256, "w": 660, "h": 70 },
+        "engine": "claude-3-5-sonnet-20241022 (Extract phase)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "referral_date",
+        "value": "2024-03-16",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 420, "y": 256, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      }
+    ],
+    "finalConfidence": 0.97,
+    "routingDecision": "auto-route",
+    "routingQueue": "Referrals",
+    "humanFlaggedFields": []
+  }
+}

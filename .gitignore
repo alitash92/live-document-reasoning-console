@@ -1,0 +1,15 @@
+node_modules/
+dist/
+apps/web/dist/
+out/
+.env
+*.log
+.DS_Store
+coverage/
+web-dist/
+screenshots-audit/
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/

@@ -1,0 +1,152 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-intake-2210",
+    "document": "Patient_Intake_INT-2024-2210.pdf",
+    "documentType": "Patient Intake",
+    "capturedAt": "2024-03-18T08:24:50.060Z",
+    "note": "Typed intake form, high agreement, no judge flags, repair skipped, auto-routed. All totals derived at runtime."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 500,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "PDF parsed; 2 pages, 560 words, format=PDF/1.7 (digital form); magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 1500,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 1440ms (RTX A5000, CUDA 12), Textract 920ms concurrent; field-level merge resolved 7/7 fields to high agreement; 0 fields flagged. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 700,
+      "tokensIn": 2500,
+      "tokensOut": 620,
+      "costUsd": 0.001400,
+      "status": "ok",
+      "notes": "Classified as 'Patient Intake' with confidence 0.98. Schema: {\"docType\":\"Patient Intake\",\"confidence\":0.98,\"alternates\":[{\"docType\":\"Referral\",\"confidence\":0.01}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1800,
+      "tokensIn": 2000,
+      "tokensOut": 700,
+      "costUsd": 0.01650,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 7/7 fields returned with values. 0 low-confidence fields flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1350,
+      "tokensIn": 1000,
+      "tokensOut": 390,
+      "costUsd": 0.00885,
+      "status": "ok",
+      "notes": "Judge reviewed all 7 fields. 0 fields flagged. Pre-repair overall confidence scored at 0.98. Repair loop not triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "skipped",
+      "notes": "No flagged fields — Repair skipped."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 500,
+      "tokensIn": 3500,
+      "tokensOut": 1150,
+      "costUsd": 0.002313,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.98. Routing rule: conf >= 0.90 → auto-route to Intake queue. 0 fields escalated. Document auto-routed clean."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "intake_id",
+        "value": "INT-2024-2210",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 420, "y": 80, "w": 200, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Avery J. Sinclair",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 88, "y": 134, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "date_of_birth",
+        "value": "1986-07-22",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 420, "y": 134, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "insurance_carrier",
+        "value": "Northbridge Health Plan",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 88, "y": 196, "w": 320, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "chief_complaint",
+        "value": "Annual wellness visit; medication review and routine labs.",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 88, "y": 258, "w": 620, "h": 44 },
+        "engine": "claude-3-5-sonnet-20241022 (Extract phase)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "allergies",
+        "value": "Penicillin (rash); no known food allergies",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 2, "x": 88, "y": 110, "w": 420, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "preferred_pharmacy",
+        "value": "Cedar Lane Pharmacy #214",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 2, "x": 88, "y": 168, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      }
+    ],
+    "finalConfidence": 0.98,
+    "routingDecision": "auto-route",
+    "routingQueue": "Intake",
+    "humanFlaggedFields": []
+  }
+}

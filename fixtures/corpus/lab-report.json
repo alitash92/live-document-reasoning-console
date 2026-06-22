@@ -1,0 +1,153 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-lab-7731",
+    "document": "Lab_Report_LAB-2024-7731.pdf",
+    "documentType": "Lab Report",
+    "capturedAt": "2024-03-16T13:48:05.700Z",
+    "note": "Lab panel with one smudged numeric value repaired above the gate. Auto-routed clean after repair. All totals derived at runtime."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 540,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "PDF parsed; 1 page, 690 words, format=PDF/1.5; magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 1850,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 1780ms (RTX A5000, CUDA 12), Textract 1120ms concurrent; field-level merge resolved 6/7 fields to high agreement; 1 field flagged for low OCR agreement — forwarded to Extract. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 760,
+      "tokensIn": 2700,
+      "tokensOut": 660,
+      "costUsd": 0.0015,
+      "status": "ok",
+      "notes": "Classified as 'Lab Report' with confidence 0.95. Schema: {\"docType\":\"Lab Report\",\"confidence\":0.95,\"alternates\":[{\"docType\":\"Discharge Summary\",\"confidence\":0.03}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 2200,
+      "tokensIn": 2200,
+      "tokensOut": 840,
+      "costUsd": 0.0192,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 7/7 fields returned with values. 1 low-confidence field (hba1c_pct) flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1500,
+      "tokensIn": 1100,
+      "tokensOut": 450,
+      "costUsd": 0.01005,
+      "status": "ok",
+      "notes": "Judge reviewed all 7 fields. 1 field flagged: hba1c_pct (OCR smudge on decimal, conf 0.73). Pre-repair overall confidence scored at 0.93. Repair loop triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1150,
+      "tokensIn": 190,
+      "tokensOut": 90,
+      "costUsd": 0.00192,
+      "status": "ok",
+      "notes": "1/1 field re-prompted with source image crop. hba1c_pct: repaired '6.8%' (conf 0.94, delta +0.21). Cleared auto-route threshold."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 540,
+      "tokensIn": 3700,
+      "tokensOut": 1210,
+      "costUsd": 0.002425,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.95. Routing rule: conf >= 0.90 → auto-route to Lab Results queue. 0 fields escalated. Document auto-routed."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "lab_order_id",
+        "value": "LAB-2024-7731",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 420, "y": 78, "w": 200, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Casey D. Lambert",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 88, "y": 132, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "collection_date",
+        "value": "2024-03-15",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 420, "y": 132, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "glucose_mg_dl",
+        "value": "104",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 1, "x": 420, "y": 240, "w": 120, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "creatinine_mg_dl",
+        "value": "0.9",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 420, "y": 278, "w": 120, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "hba1c_pct",
+        "value": "6.8",
+        "confidence": 0.94,
+        "sourceBbox": { "page": 1, "x": 420, "y": 316, "w": 120, "h": 22 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "OCR engines returned '6.8' (PaddleOCR) and '5.8' (Textract) — faint decimal point on the printed value. Source crop re-prompt resolved to '6.8%'. Confidence raised from 0.73 to 0.94."
+      },
+      {
+        "field": "ordering_provider",
+        "value": "Dr. L. Castellano",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 1, "x": 88, "y": 372, "w": 300, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      }
+    ],
+    "finalConfidence": 0.95,
+    "routingDecision": "auto-route",
+    "routingQueue": "Lab Results",
+    "humanFlaggedFields": []
+  }
+}

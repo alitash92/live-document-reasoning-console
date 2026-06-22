@@ -1,0 +1,171 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-discharge-3092",
+    "document": "Discharge_Summary_DS-2024-3092.pdf",
+    "documentType": "Discharge Summary",
+    "capturedAt": "2024-03-17T16:39:12.410Z",
+    "note": "Multi-page discharge summary. One field repaired above gate, one attending-signature flag stays in the sub-gate sub-queue while the document auto-routes. All totals derived at runtime."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 820,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "PDF parsed; 4 pages, 2180 words, format=PDF/1.6; magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 3100,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.0,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 2980ms (RTX A5000, CUDA 12), Textract 1840ms concurrent; field-level merge resolved 7/9 fields to high agreement; 2 fields flagged for low OCR agreement — forwarded to Extract. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 940,
+      "tokensIn": 3100,
+      "tokensOut": 740,
+      "costUsd": 0.001700,
+      "status": "ok",
+      "notes": "Classified as 'Discharge Summary' with confidence 0.96. Schema: {\"docType\":\"Discharge Summary\",\"confidence\":0.96,\"alternates\":[{\"docType\":\"Lab Report\",\"confidence\":0.02}]}. System prompt included document-type taxonomy and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 2900,
+      "tokensIn": 2700,
+      "tokensOut": 1080,
+      "costUsd": 0.02430,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 9/9 fields returned with values. 2 low-confidence fields (discharge_meds, attending_signature) flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1900,
+      "tokensIn": 1400,
+      "tokensOut": 560,
+      "costUsd": 0.01260,
+      "status": "ok",
+      "notes": "Judge reviewed all 9 fields. 2 fields flagged: discharge_meds (truncated dosage line, conf 0.76) and attending_signature (illegible cursive, conf 0.67). Pre-repair overall confidence scored at 0.90. Repair loop triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1500,
+      "tokensIn": 260,
+      "tokensOut": 120,
+      "costUsd": 0.002580,
+      "status": "ok",
+      "notes": "2/2 fields re-prompted with source image crop. discharge_meds: repaired full dosage line (conf 0.93, delta +0.17). attending_signature: best read 'R. Okonkwo' (conf 0.84, delta +0.17) — below auto-route threshold; flagged for human review."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 660,
+      "tokensIn": 4400,
+      "tokensOut": 1450,
+      "costUsd": 0.002913,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.94. Routing rule: conf >= 0.90 → auto-route to Discharge queue. 1 field (attending_signature, conf 0.84) escalated to human-review sub-queue. Document auto-routed; human flag attached."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "encounter_id",
+        "value": "DS-2024-3092",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 420, "y": 82, "w": 200, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Dana V. Whitfield",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 88, "y": 138, "w": 360, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "admit_date",
+        "value": "2024-03-11",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 420, "y": 138, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "discharge_date",
+        "value": "2024-03-15",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 420, "y": 176, "w": 150, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "primary_diagnosis",
+        "value": "Community-acquired pneumonia, right lower lobe, resolving",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 88, "y": 232, "w": 660, "h": 44 },
+        "engine": "claude-3-5-sonnet-20241022 (Extract phase)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "disposition",
+        "value": "Home with home-health follow-up",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 2, "x": 88, "y": 120, "w": 420, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "discharge_meds",
+        "value": "Amoxicillin-clavulanate 875/125 mg PO BID x7d; Guaifenesin 600 mg PO q12h PRN cough",
+        "confidence": 0.93,
+        "sourceBbox": { "page": 3, "x": 88, "y": 156, "w": 680, "h": 66 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "Dosage line truncated at page-break scan boundary — engines disagreed on duration ('x7d' vs 'x1d'). Source crop re-prompt across the page seam resolved the full line. Confidence raised from 0.76 to 0.93."
+      },
+      {
+        "field": "follow_up",
+        "value": "PCP in 7 days; repeat chest X-ray in 6 weeks",
+        "confidence": 0.94,
+        "sourceBbox": { "page": 3, "x": 88, "y": 244, "w": 520, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "attending_signature",
+        "value": "R. Okonkwo",
+        "confidence": 0.84,
+        "sourceBbox": { "page": 4, "x": 88, "y": 480, "w": 240, "h": 44 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "Attending signature in cursive over a printed name line — partially overlapping. Best read 'R. Okonkwo' (conf 0.84). Below auto-route threshold (0.90). Escalated to human-review sub-queue. Confidence raised from 0.67 to 0.84.",
+        "humanReviewRequired": true
+      }
+    ],
+    "finalConfidence": 0.94,
+    "routingDecision": "auto-route",
+    "routingQueue": "Discharge",
+    "humanFlaggedFields": ["attending_signature"]
+  }
+}

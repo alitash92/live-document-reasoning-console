@@ -1,0 +1,163 @@
+{
+  "_meta": {
+    "runId": "rtr-fixture-001",
+    "document": "Prior_Authorization_PA-2024-0147.pdf",
+    "documentType": "Prior Authorization",
+    "capturedAt": "2024-03-15T14:22:08.441Z",
+    "note": "Canonical fixture run. All totals (duration, tokens, cost, finalConfidence) are derived by scripts/demo.mjs — not hardcoded in the UI."
+  },
+  "phases": [
+    {
+      "phase": "Ingest & Normalize",
+      "engine": "internal",
+      "model": null,
+      "durationMs": 600,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.000000,
+      "status": "ok",
+      "notes": "PDF parsed; 2 pages, 847 words, format=PDF/1.4; magic-byte check passed; PHI fields identified for log-masking."
+    },
+    {
+      "phase": "OCR",
+      "engine": "PaddleOCR-GPU + AWS Textract",
+      "model": null,
+      "durationMs": 2100,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "costUsd": 0.000000,
+      "status": "ok",
+      "notes": "Dual-engine pass: PaddleOCR 2080ms (RTX A5000, CUDA 12), Textract 1340ms concurrent; field-level merge resolved 6/8 fields to high agreement; 2 fields flagged for low OCR agreement — forwarded to Extract stage. Timings reflect GPU reference run; demo runs CPU mock."
+    },
+    {
+      "phase": "Classify",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 900,
+      "tokensIn": 2800,
+      "tokensOut": 700,
+      "costUsd": 0.001575,
+      "status": "ok",
+      "notes": "Classified as 'Prior Authorization' with confidence 0.94. Schema: {\"docType\":\"Prior Authorization\",\"confidence\":0.94,\"alternates\":[{\"docType\":\"Referral\",\"confidence\":0.04}]}. System prompt included document-type taxonomy (2,340 tokens) and 3-shot examples."
+    },
+    {
+      "phase": "Extract",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 2400,
+      "tokensIn": 2300,
+      "tokensOut": 910,
+      "costUsd": 0.020550,
+      "status": "ok",
+      "notes": "Schema-enforced extraction via Zod. 8/8 fields returned with values. 2 low-confidence fields (coinsurance_pct, physician_signature) flagged for Judge/Repair. Source bboxes recorded per field."
+    },
+    {
+      "phase": "Self-Critique / Judge",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1700,
+      "tokensIn": 1200,
+      "tokensOut": 490,
+      "costUsd": 0.010950,
+      "status": "ok",
+      "notes": "Judge reviewed all 8 fields. 2 fields flagged: coinsurance_pct (OCR smudge, conf 0.71) and physician_signature (illegible imprint, conf 0.68). Pre-repair overall confidence scored at 0.91. Repair loop triggered."
+    },
+    {
+      "phase": "Repair",
+      "engine": "claude-3-5-sonnet-20241022",
+      "model": "claude-3-5-sonnet-20241022",
+      "durationMs": 1300,
+      "tokensIn": 210,
+      "tokensOut": 100,
+      "costUsd": 0.002130,
+      "status": "ok",
+      "notes": "2/2 fields re-prompted with source image crop. coinsurance_pct: repaired '12.5%' (conf 0.91, delta +0.20). physician_signature: best read 'J. Morales' (conf 0.82, delta +0.14) — below auto-route threshold; flagged for human review."
+    },
+    {
+      "phase": "Route / Escalate",
+      "engine": "claude-3-haiku-20240307",
+      "model": "claude-3-haiku-20240307",
+      "durationMs": 600,
+      "tokensIn": 4150,
+      "tokensOut": 1350,
+      "costUsd": 0.002725,
+      "status": "ok",
+      "notes": "Post-repair overall confidence: 0.96. Routing rule: conf >= 0.90 → auto-route to Authorizations queue. 1 field (physician_signature, conf 0.82) escalated to human-review sub-queue. Document auto-routed; human flag attached."
+    }
+  ],
+  "document": {
+    "extractedFields": [
+      {
+        "field": "pa_number",
+        "value": "PA-2024-0147",
+        "confidence": 0.99,
+        "sourceBbox": { "page": 1, "x": 412, "y": 88, "w": 210, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "patient_name",
+        "value": "Jordan T. Avery",
+        "confidence": 0.98,
+        "sourceBbox": { "page": 1, "x": 88, "y": 142, "w": 380, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "ordering_provider",
+        "value": "Dr. A. Okafor",
+        "confidence": 0.97,
+        "sourceBbox": { "page": 1, "x": 88, "y": 196, "w": 290, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "billed_amount_usd",
+        "value": "2450.00",
+        "confidence": 0.95,
+        "sourceBbox": { "page": 1, "x": 412, "y": 304, "w": 160, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "service_date",
+        "value": "2024-03-15",
+        "confidence": 0.96,
+        "sourceBbox": { "page": 1, "x": 412, "y": 196, "w": 160, "h": 22 },
+        "engine": "PaddleOCR + Textract (merged, full agreement)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "clinical_justification",
+        "value": "MRI Lumbar Spine w/o contrast (CPT 72148) for chronic low-back pain >12 weeks; failed conservative therapy per MSK guidelines; rule out disc herniation. Prior imaging dated 2024-02-28.",
+        "confidence": 0.93,
+        "sourceBbox": { "page": 1, "x": 88, "y": 358, "w": 680, "h": 88 },
+        "engine": "claude-3-5-sonnet-20241022 (Extract phase)",
+        "phaseRepairedIn": null
+      },
+      {
+        "field": "coinsurance_pct",
+        "value": "12.5",
+        "confidence": 0.91,
+        "sourceBbox": { "page": 2, "x": 88, "y": 112, "w": 120, "h": 22 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "OCR engines returned '12.5' (PaddleOCR) and '72.5' (Textract) — low-contrast smudge on printed '%' digit. Source crop re-prompt resolved to '12.5%'. Confidence raised from 0.71 to 0.91."
+      },
+      {
+        "field": "physician_signature",
+        "value": "J. Morales",
+        "confidence": 0.82,
+        "sourceBbox": { "page": 2, "x": 88, "y": 488, "w": 240, "h": 44 },
+        "engine": "claude-3-5-sonnet-20241022 (Repair phase — source crop re-prompt)",
+        "phaseRepairedIn": "Repair",
+        "repairNote": "Signature block partially illegible (imprint stamp, degraded ink). Best read 'J. Morales' (conf 0.82). Below auto-route threshold (0.90). Escalated to human-review sub-queue. Confidence raised from 0.68 to 0.82.",
+        "humanReviewRequired": true
+      }
+    ],
+    "finalConfidence": 0.96,
+    "routingDecision": "auto-route",
+    "routingQueue": "Authorizations",
+    "humanFlaggedFields": ["physician_signature"]
+  }
+}
